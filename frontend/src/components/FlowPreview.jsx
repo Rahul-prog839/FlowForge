@@ -1,0 +1,5 @@
+import { ArrowDown, Check, CircleHelp, FileText, Play } from 'lucide-react'
+
+export default function FlowPreview() {
+  return <div className="preview-window"><div className="preview-top"><div className="window-dots"><i/><i/><i/></div><span>Untitled workflow</span><span className="preview-status">All changes saved</span></div><div className="preview-body"><aside className="preview-tools"><span><Play size={15}/></span><span><FileText size={15}/></span><span><CircleHelp size={15}/></span></aside><div className="preview-canvas"><div className="flow-pill">Start</div><ArrowDown className="flow-arrow" size={17}/><div className="flow-box">Collect information</div><ArrowDown className="flow-arrow" size={17}/><div className="flow-diamond"><span>Ready to proceed?</span></div><div className="flow-branches"><div><small>No</small><div className="flow-box muted">Request details</div></div><div><small>Yes</small><div className="flow-box success"><Check size={14}/> Continue review</div></div></div></div></div></div>
+}

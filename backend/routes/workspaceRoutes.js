@@ -1,0 +1,12 @@
+const router = require('express').Router()
+const protect = require('../middleware/auth')
+const controller = require('../controllers/workspaceController')
+router.use(protect)
+router.get('/notifications', controller.listNotifications)
+router.post('/notifications/read', controller.markNotificationsRead)
+router.get('/analytics', controller.getAnalytics)
+router.post('/diagrams/:id/collaborators', controller.inviteCollaborator)
+router.get('/diagrams/:id/comments', controller.listComments)
+router.post('/diagrams/:id/comments', controller.addComment)
+router.patch('/diagrams/:id/comments/:commentId', controller.toggleComment)
+module.exports = router
