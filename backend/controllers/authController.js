@@ -1,6 +1,8 @@
 
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
+const crypto = require('crypto')
+const nodemailer = require('nodemailer')
 const User = require('../models/User')
 const { getFirebaseAuth } = require('../config/firebaseAdmin')
 
@@ -393,21 +395,109 @@ async function changePassword(req, res) {
   }
 }
 
-// Forgot password
-async function forgotPassword(req, res) {
-  const email = String(req.body.email || '')
-    .trim()
-    .toLowerCase()
+// Create the Gmail SMTP transport only when a reset email is requested.
+function createMailTransport() {
+  const user = process.env.SMTP_USER
+  const pass = process.env.SMTP_PASS
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({
-      message: 'Enter a valid email address.'
-    })
+  if (!user || !pass) {
+    const error = new Error('Password reset email is not configured. Add SMTP_USER and SMTP_PASS to backend/.env.')
+    error.status = 503
+    throw error
   }
 
-  return res.json({
-    message: 'Password reset email delivery is not configured yet.'
+  return nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user, pass }
   })
+}
+
+// Request a password-reset email. The response does not reveal whether an
+// account exists, which prevents email-address enumeration.
+async function forgotPassword(req, res) {
+  const email = String(req.body.email || '').trim().toLowerCase()
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return res.status(400).json({ message: 'Enter a valid email address.' })
+  }
+
+  try {
+    const user = await User.findOne({ email })
+
+    if (user) {
+      const transport = createMailTransport()
+      const rawToken = crypto.randomBytes(32).toString('hex')
+      const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex')
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000)
+
+      user.resetPasswordToken = hashedToken
+      user.resetPasswordExpires = expiresAt
+      await user.save()
+
+      const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '')
+      const resetUrl = `${frontendUrl}/reset-password?token=${rawToken}`
+
+      await transport.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: user.email,
+        subject: 'Reset your FlowForge password',
+        text: `Hi ${user.name},\n\nWe received a request to reset your FlowForge password. Use this link within 15 minutes:\n${resetUrl}\n\nIf you did not request this, you can ignore this email.\n\nFlowForge`,
+        html: `<!doctype html><html><body style="margin:0;padding:32px;background:#f4f7f6;font-family:Arial,sans-serif;color:#172b2a"><div style="max-width:520px;margin:auto;background:#fff;padding:36px;border-radius:16px"><h2 style="margin-top:0">Reset your FlowForge password</h2><p>Hi ${escapeHtml(user.name)},</p><p>We received a request to reset your FlowForge password. Click below to choose a new password. This link expires in 15 minutes.</p><p style="margin:28px 0"><a href="${resetUrl}" style="background:#0f766e;color:#fff;padding:13px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Reset password</a></p><p>If the button does not work, copy this link into your browser:</p><p style="word-break:break-all">${resetUrl}</p><p style="color:#64748b;font-size:13px">If you did not request this, you can safely ignore this email.</p></div></body></html>`
+      })
+    }
+
+    return res.json({
+      message: 'If an account exists for that email, password-reset instructions have been sent.'
+    })
+  } catch (error) {
+    if (error.status === 503) {
+      return res.status(503).json({ message: error.message })
+    }
+    console.error('Forgot-password error:', error.message)
+    return res.status(500).json({ message: 'Unable to send reset instructions right now. Please try again.' })
+  }
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[character]))
+}
+
+// Complete a password reset with a valid, unexpired, single-use token.
+async function resetPassword(req, res) {
+  const token = String(req.body.token || '')
+  const password = String(req.body.password || '')
+
+  if (!/^[a-f0-9]{64}$/i.test(token)) {
+    return res.status(400).json({ message: 'This password-reset link is invalid or has expired.' })
+  }
+  if (password.length < 8 || password.length > 72) {
+    return res.status(400).json({ message: 'Password must be between 8 and 72 characters.' })
+  }
+
+  try {
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex')
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: new Date() }
+    }).select('+password +resetPasswordToken +resetPasswordExpires')
+
+    if (!user) {
+      return res.status(400).json({ message: 'This password-reset link is invalid or has expired.' })
+    }
+
+    user.password = await bcrypt.hash(password, 12)
+    user.authProviders = [...new Set([...(user.authProviders || []), 'password'])]
+    user.resetPasswordToken = undefined
+    user.resetPasswordExpires = undefined
+    await user.save()
+
+    return res.json({ message: 'Your password has been reset successfully. You can now sign in.' })
+  } catch (error) {
+    console.error('Reset-password error:', error.message)
+    return res.status(500).json({ message: 'Unable to reset your password right now. Please try again.' })
+  }
 }
 
 // Export all controller functions
@@ -419,5 +509,6 @@ module.exports = {
   getCurrentUser,
   updateProfile,
   changePassword,
-  forgotPassword
+  forgotPassword,
+  resetPassword
 }

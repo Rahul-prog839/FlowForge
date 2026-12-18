@@ -1,8 +1,10 @@
+
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import Landing from './pages/Landing'
 import Legal from './pages/Legal'
 import Auth from './pages/Auth'
+import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
 import Editor from './pages/Editor'
 import Generator from './pages/Generator'
@@ -18,7 +20,11 @@ import VersionHistory from './pages/VersionHistory'
 
 function Protected({ children }) {
   const { isAuthenticated, loading } = useAuth()
-  if (loading) return <div className="auth-loading">Checking your session…</div>
+
+  if (loading) {
+    return <div className="auth-loading">Checking your session…</div>
+  }
+
   return isAuthenticated ? children : <Navigate to="/signin" replace />
 }
 
@@ -30,10 +36,16 @@ export default function App() {
       <Route path="/terms" element={<Legal />} />
       <Route path="/privacy" element={<Legal />} />
       <Route path="/cookies" element={<Legal />} />
+
+      {/* Authentication */}
       <Route path="/signin" element={<Auth />} />
       <Route path="/signup" element={<Auth />} />
       <Route path="/forgot" element={<Auth />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+
       <Route path="/shared/:token" element={<SharedDiagram />} />
+
+      {/* Protected workspace */}
       <Route path="/app" element={<Protected><Dashboard /></Protected>} />
       <Route path="/app/settings" element={<Protected><AccountSettings /></Protected>} />
       <Route path="/app/analytics" element={<Protected><WorkspaceHub mode="analytics" /></Protected>} />
@@ -46,6 +58,7 @@ export default function App() {
       <Route path="/app/editor/:id" element={<Protected><Editor /></Protected>} />
       <Route path="/app/generate" element={<Protected><Generator /></Protected>} />
       <Route path="/app/templates" element={<Protected><Templates /></Protected>} />
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
