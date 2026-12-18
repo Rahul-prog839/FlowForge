@@ -1,50 +1,72 @@
 # FlowForge – AI-Powered Flowchart Builder
 
-FlowForge is an intelligent, web-based flowchart builder that helps users transform ideas and written descriptions into structured visual diagrams. It combines AI-powered diagram generation with an interactive editor and collaboration features.
+**Turn ideas into structured visual workflows.**
 
-## Features
+FlowForge is an AI-powered, web-based flowchart builder that transforms natural-language descriptions into structured diagrams. It provides an interactive workspace where users can create, edit, organize, review, and collaborate on visual workflows.
 
-- **AI Diagram Generation:** Generate flowcharts from text descriptions.
-- **Interactive Diagram Editor:** Create, edit, connect, and organize diagram nodes.
-- **AI Diagram Assistant:** Get suggestions and improvements for diagrams.
-- **AI Review:** Analyze diagrams and receive improvement recommendations.
-- **Project Management:** Organize diagrams using folders.
-- **Collaboration:** Invite collaborators to work on diagrams.
-- **Comments and Discussions:** Add comments, reply to discussions, and resolve threads.
-- **Notifications:** Receive updates about comments, mentions, and collaboration invitations.
-- **Version History:** Save diagram versions and restore previous snapshots.
-- **Templates:** Start creating diagrams using predefined templates.
-- **Analytics:** View diagram activity and workspace statistics.
-- **Authentication:** Secure user authentication and protected workspace access.
+## Key Features
+
+### AI-Powered Diagram Creation
+- Generate flowcharts from natural-language descriptions.
+- Get AI-powered suggestions for improving diagrams.
+- Review diagrams and receive recommendations.
+
+### Interactive Diagram Editor
+- Create and customize diagram nodes.
+- Connect nodes to represent processes and workflows.
+- Organize and edit diagrams in an interactive workspace.
+
+### Workspace and Project Management
+- Organize diagrams into projects and folders.
+- Access predefined diagram templates.
+- Manage workspace activity and analytics.
+
+### Collaboration
+- Invite collaborators to work on diagrams.
+- Add comments and participate in discussions.
+- Track notifications and collaboration activity.
+
+### Version Management
+- Maintain diagram version history.
+- Review previous versions.
+- Restore earlier diagram snapshots.
+
+### Authentication and Security
+- User authentication and protected routes.
+- JWT-based authentication.
+- Secure configuration using environment variables.
+- Password recovery through email verification.
 
 ## Technology Stack
 
-### Frontend
-- React.js
-- Vite
-- JavaScript
-- Tailwind CSS / CSS
-- Lucide React
-- React Router
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite, JavaScript |
+| Styling | CSS, Tailwind CSS |
+| UI Icons | Lucide React |
+| Routing | React Router |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, Firebase Authentication |
+| AI Integration | Google Gemini |
+| Email | Nodemailer |
 
-### Backend
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT Authentication
-
-### AI Integration
-- AI-powered diagram generation and assistance.
-
-## Project Structure
+## Project Architecture
 
 ```text
 FlowForge/
 │
 ├── frontend/
-│   ├── src/
 │   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── data/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
 │   └── package.json
 │
 ├── backend/
@@ -60,7 +82,14 @@ FlowForge/
 └── README.md
 ```
 
-## Installation and Setup
+## Getting Started
+
+### Prerequisites
+
+- Node.js and npm
+- MongoDB Atlas account or local MongoDB instance
+- Required AI service credentials
+- Firebase project credentials, if using Firebase authentication
 
 ### 1. Clone the Repository
 
@@ -69,75 +98,82 @@ git clone https://github.com/Rahul-prog839/FlowForge.git
 cd FlowForge
 ```
 
-### 2. Backend Setup
+### 2. Install Dependencies
 
 ```bash
-cd backend
 npm install
+npm run install:all
 ```
 
-Create a `.env` file inside the backend directory and configure your environment variables:
+### 3. Configure the Backend
+
+Create `backend/.env`:
 
 ```env
 PORT=5000
 MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
+JWT_SECRET=your_secure_jwt_secret
 CLIENT_URL=http://localhost:5173
+FRONTEND_URL=http://localhost:5173
 ```
 
-Add any additional AI service credentials required by your backend.
+Add the remaining credentials required by your backend, including AI, Firebase, and SMTP configuration.
 
-Start the backend:
+### 4. Configure the Frontend
 
-```bash
-npm run dev
-```
-
-### 3. Frontend Setup
-
-Open another terminal:
-
-```bash
-cd frontend
-npm install
-```
-
-Create a `.env` file:
+Create `frontend/.env`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Start the frontend:
+### 5. Run the Application
+
+From the project root:
 
 ```bash
 npm run dev
 ```
 
-### 4. Access the Application
+Alternatively, run the frontend and backend independently:
 
-Frontend: http://localhost:5173
+**Backend**
+```bash
+cd backend
+npm run dev
+```
 
-Backend: http://localhost:5000
+**Frontend**
+```bash
+cd frontend
+npm run dev
+```
 
-Backend health check: http://localhost:5000/api/health
+### 6. Access FlowForge
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:5000
+- API Health Check: http://localhost:5000/api/health
 
 ## Security
 
-- Environment variables are used for sensitive credentials.
-- Authentication is handled using JWT.
-- Protected API routes restrict unauthorized access.
-- Never commit `.env` files or API secrets to GitHub.
+- Sensitive credentials are stored in environment variables.
+- JWT authentication protects secured API endpoints.
+- Passwords are securely hashed.
+- Password recovery uses time-limited reset tokens.
+- Environment files and secrets must never be committed to GitHub.
 
 ## Future Enhancements
 
-- Real-time collaborative diagram editing.
-- Advanced AI-powered diagram recommendations.
+- More advanced AI diagram recommendations.
 - Additional diagram export formats.
-- Enhanced collaboration and team management.
+- Enhanced real-time collaborative editing.
+- Expanded workflow automation capabilities.
 
 ## Author
 
 **FlowForge**
 
-AI-Powered Flowchart Builder
+*AI-Powered Flowchart Builder*
+
+GitHub: https://github.com/Rahul-prog839/FlowForge
